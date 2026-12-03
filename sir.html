@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>通德學校陳Sir・升中面試模擬室</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Font Awesome 圖示庫 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 引入 Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+HK:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans HK', sans-serif;
+            background-color: #d1d7db;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        /* WhatsApp 經典聊天背景紋理 */
+        .wa-chat-bg {
+            background-color: #efeae2;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* 自訂捲軸 */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+
+        /* 隱藏橫向捲軸但保留滑動功能 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* 氣泡彈出動畫 */
+        @keyframes msgPop {
+            0% { opacity: 0; transform: translateY(10px) scale(0.98); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .msg-animate {
+            animation: msgPop 0.25s ease-out forwards;
+        }
+
+        /* 正在輸入三點跳動 */
+        @keyframes typingBounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-4px); }
+        }
+        .typing-dot {
+            animation: typingBounce 1.2s infinite ease-in-out;
+        }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        /* 聲波跳動動畫 */
+        @keyframes soundWave {
+            0%, 100% { height: 4px; }
+            50% { height: 14px; }
+        }
+        .wave-bar {
+            width: 3px;
+            background-color: currentColor;
+            border-radius: 9999px;
+            animation: soundWave 0.6s infinite ease-in-out;
+        }
+        .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+        .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+    </style>
+</head>
+<body class="min-h-[100dvh] flex flex-col justify-center items-center sm:py-6 md:py-8 px-0 sm:px-4">
+
+    <!-- 主應用程式外框（仿 WhatsApp 跨平台對話視窗） -->
+    <div class="w-full max-w-3xl h-[100dvh] sm:h-[88dvh] bg-white sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden border-0 sm:border border-slate-200/80 relative">
+
+        <!-- 頂部 WhatsApp 聯絡人狀態列（預留充足上下空間） -->
+        <header class="bg-[#075E54] text-white px-4 pt-4 pb-3 sm:px-6 sm:pt-5 sm:pb-4 flex items-center justify-between shadow-md z-20 shrink-0">
+            <div class="flex items-center gap-3">
+                <!-- 陳Sir 頭像 -->
+                <div class="relative">
+                    <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-emerald-100 text-[#075E54] flex items-center justify-center font-bold text-lg sm:text-xl shadow-inner border-2 border-emerald-300">
+                        陳
+                    </div>
+                    <span class="absolute bottom-0 right-0 w-3 h-3 bg-emerald-400 border-2 border-[#075E54] rounded-full"></span>
+                </div>
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="font-bold text-base sm:text-lg tracking-wide">通德學校陳Sir</h1>
+                        <i class="fas fa-check-circle text-emerald-300 text-xs" title="官方升中面試導師"></i>
+                    </div>
+                    <p id="status-text" class="text-xs text-emerald-100/90 font-medium">在線・升中面試一對一指導</p>
+                </div>
+            </div>
+
+            <!-- 右上角雙語切換按鈕 -->
+            <div class="flex items-center bg-[#054c44] p-1 rounded-full border border-emerald-700/60">
+                <button id="btn-lang-yue" onclick="setLanguage('yue')" class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all bg-white text-[#075E54] shadow-sm">
+                    粵語
+                </button>
+                <button id="btn-lang-en" onclick="setLanguage('en')" class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all text-emerald-100 hover:text-white">
+                    English
+                </button>
+            </div>
+        </header>
+
+        <!-- 第二列：面試題型分類導覽列 -->
+        <nav class="bg-[#f0f2f5] border-b border-slate-200 px-3 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0 z-10">
+            <button onclick="selectCategory('self')" id="cat-self" class="cat-btn active shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-[#075E54] text-white shadow-sm">
+                <i class="fas fa-user-graduate mr-1"></i><span class="cat-name-self">自我介紹</span>
+            </button>
+            <button onclick="selectCategory('school')" id="cat-school" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-white text-slate-600 hover:bg-slate-100 border border-slate-200">
+                <i class="fas fa-school mr-1"></i><span class="cat-name-school">校園學習</span>
+            </button>
+            <button onclick="selectCategory('reading')" id="cat-reading" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-white text-slate-600 hover:bg-slate-100 border border-slate-200">
+                <i class="fas fa-book-open mr-1"></i><span class="cat-name-reading">閱讀與志願</span>
+            </button>
+            <button onclick="selectCategory('situational')" id="cat-situational" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-white text-slate-600 hover:bg-slate-100 border border-slate-200">
+                <i class="fas fa-lightbulb mr-1"></i><span class="cat-name-situational">處境與思考</span>
+            </button>
+            <div class="ml-auto pl-2 shrink-0 flex items-center gap-1.5">
+                <button onclick="openQuestionModal()" class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-[#128C7E] hover:bg-[#0e7266] text-white shadow-sm transition-all active:scale-95 flex items-center gap-1.5">
+                    <i class="fas fa-list-ul"></i>
+                    <span id="btn-pick-q-text">自選題目</span>
+                </button>
+                <button onclick="generateQuestion()" class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition-all active:scale-95 flex items-center gap-1.5">
+                    <i class="fas fa-sync-alt"></i>
+                    <span id="btn-new-q-text">隨機換題</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- 中央對話訊息區（WhatsApp 氣泡介面） -->
+        <main id="chat-messages" class="flex-1 wa-chat-bg p-4 sm:p-6 overflow-y-auto space-y-4">
+            <!-- 系統安全與歡迎提示 -->
+            <div class="flex justify-center">
+                <div class="bg-[#fff3c4] text-slate-700 text-xs px-3.5 py-1.5 rounded-xl shadow-sm text-center max-w-md border border-amber-200/80">
+                    <i class="fas fa-lock text-amber-600 mr-1"></i>
+                    <span id="welcome-banner">歡迎來到通德學校陳Sir面試室！請先完成開門禮儀，再開始面試。</span>
+                </div>
+            </div>
+
+            <!-- 面試禮儀：開門三步曲互動卡片 -->
+            <div id="etiquette-card" class="flex justify-center msg-animate">
+                <div class="bg-white/95 backdrop-blur-sm border-2 border-emerald-200 rounded-2xl p-4 sm:p-5 shadow-md w-full max-w-md text-center">
+                    <div class="inline-flex items-center gap-1.5 bg-emerald-100/90 text-[#075E54] font-bold text-xs sm:text-sm px-3.5 py-1 rounded-full mb-2">
+                        <span id="etiquette-badge">🚪 面試禮儀：開門三步曲</span>
+                    </div>
+                    <p id="etiquette-desc" class="text-xs sm:text-sm text-slate-600 mb-3.5 font-medium">
+                        請按順序完成以下三個動作，先可以正式開始面試：
+                    </p>
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <!-- 步驟 1：敲門 -->
+                        <button id="step-btn-1" onclick="doEtiquetteStep(1)" class="flex flex-col items-center justify-center py-3 px-2 rounded-xl border-2 border-[#075E54] bg-emerald-50/40 text-[#075E54] font-bold transition-all active:scale-95 shadow-sm">
+                            <span class="text-xl sm:text-2xl mb-1">✊🚪</span>
+                            <span id="step-text-1" class="text-xs sm:text-sm">1. 敲門</span>
+                        </button>
+                        <!-- 步驟 2：點頭 -->
+                        <button id="step-btn-2" onclick="doEtiquetteStep(2)" disabled class="flex flex-col items-center justify-center py-3 px-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-400 font-bold transition-all opacity-60 cursor-not-allowed">
+                            <span class="text-xl sm:text-2xl mb-1">🙇</span>
+                            <span id="step-text-2" class="text-xs sm:text-sm">2. 點頭</span>
+                        </button>
+                        <!-- 步驟 3：講早晨 -->
+                        <button id="step-btn-3" onclick="doEtiquetteStep(3)" disabled class="flex flex-col items-center justify-center py-3 px-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-400 font-bold transition-all opacity-60 cursor-not-allowed">
+                            <span class="text-xl sm:text-2xl mb-1">👋😊</span>
+                            <span id="step-text-3" class="text-xs sm:text-sm">3. 講早晨</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 底部 WhatsApp 輸入區（預留充足底部安全邊距，已移除語音輸入） -->
+        <footer class="bg-[#f0f2f5] px-3 pt-2.5 pb-4 sm:px-5 sm:pt-3 sm:pb-5 border-t border-slate-200 shrink-0 z-20">
+            <div class="flex items-end gap-2 sm:gap-3">
+                <!-- 文字輸入框 -->
+                <div class="flex-1 bg-white rounded-2xl border border-slate-200 px-3.5 py-2 shadow-sm focus-within:border-[#075E54] transition-colors">
+                    <textarea id="student-answer" rows="1" placeholder="輸入你的粵語回答給陳Sir..." class="w-full bg-transparent text-slate-800 text-sm sm:text-base resize-none focus:outline-none max-h-28 leading-relaxed" oninput="autoResizeTextarea(this)" onkeydown="handleEnterSubmit(event)"></textarea>
+                </div>
+
+                <!-- 發送按鈕 -->
+                <button id="btn-send" onclick="submitAnswer()" class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#00a884] hover:bg-[#008f6f] text-white flex items-center justify-center shadow-md transition-all shrink-0 active:scale-95">
+                    <i class="fas fa-paper-plane text-base sm:text-lg"></i>
+                </button>
+            </div>
+        </footer>
+
+        <!-- 浮動提示訊息（代替 alert） -->
+        <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 bg-slate-800/95 text-white text-xs sm:text-sm px-4 py-2.5 rounded-full shadow-lg z-50 transition-all duration-300 opacity-0 pointer-events-none flex items-center gap-2">
+            <i class="fas fa-info-circle text-emerald-400"></i>
+            <span id="toast-msg">提示訊息</span>
+        </div>
+
+        <!-- 自選題目清單彈出視窗 -->
+        <div id="question-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
+            <div class="bg-white rounded-3xl shadow-2xl w-full max-w-xl max-h-[82dvh] flex flex-col overflow-hidden border border-slate-200 msg-animate">
+                <div class="bg-[#075E54] text-white px-5 py-4 flex items-center justify-between shrink-0">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-clipboard-list text-amber-300 text-lg"></i>
+                        <h2 id="modal-title" class="font-bold text-base sm:text-lg">自選面試題目清單</h2>
+                    </div>
+                    <button onclick="closeQuestionModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-colors">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="bg-[#f0f2f5] px-4 py-2.5 border-b border-slate-200 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
+                    <button onclick="renderModalList('all')" id="mcat-all" class="mcat-btn px-3 py-1 rounded-full text-xs font-bold bg-[#075E54] text-white shrink-0">全部題目</button>
+                    <button onclick="renderModalList('self')" id="mcat-self" class="mcat-btn px-3 py-1 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 shrink-0">自我介紹</button>
+                    <button onclick="renderModalList('school')" id="mcat-school" class="mcat-btn px-3 py-1 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 shrink-0">校園學習</button>
+                    <button onclick="renderModalList('reading')" id="mcat-reading" class="mcat-btn px-3 py-1 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 shrink-0">閱讀與志願</button>
+                    <button onclick="renderModalList('situational')" id="mcat-situational" class="mcat-btn px-3 py-1 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 shrink-0">處境與思考</button>
+                    <button onclick="renderModalList('news')" id="mcat-news" class="mcat-btn px-3 py-1 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 shrink-0">時事與科技</button>
+                </div>
+                <div id="modal-question-list" class="p-4 overflow-y-auto space-y-2.5 bg-slate-50 flex-1">
+                    <!-- 動態生成題目列表 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. 全域狀態與題庫設定
+        // ==========================================
+        let currentLang = 'yue'; // 'yue' 粵語 | 'en' 英語
+        let currentCategory = 'self';
+        let currentQuestionText = '';
+        let etiquetteStep = 0; // 0: 未開始, 1: 已敲門, 2: 已點頭, 3: 已完成開門三步曲
+        let isProcessing = false;
+        let currentSpeakingBtnId = null;
+
+        // 雙語介面文字設定
+        const uiText = {
+            yue: {
+                statusOnline: "在線・升中面試一對一指導",
+                statusTyping: "陳Sir 正在輸入中...",
+                catSelf: "自我介紹",
+                catSchool: "校園學習",
+                catReading: "閱讀與志願",
+                catSituational: "處境與思考",
+                catNews: "時事與科技",
+                btnPickQ: "自選題目",
+                btnNewQ: "隨機換題",
+                modalTitle: "📋 粵語面試題庫（點擊自選題目）",
+                modalAll: "全部題目",
+                welcome: "歡迎來到通德學校陳Sir面試室！請先完成開門禮儀，再開始面試。",
+                etiquetteBadge: "🚪 面試禮儀：開門三步曲",
+                etiquetteDesc: "請按順序完成以下三個動作，先可以正式開始面試：",
+                etiquetteDone: "✅ 已完成開門禮儀！禮貌滿分！",
+                step1: "1. 敲門",
+                step2: "2. 點頭",
+                step3: "3. 講早晨",
+                placeholder: "輸入你的粵語回答給陳Sir...",
+                speakQ: "粵語朗讀題目",
+                speakModel: "粵語朗讀標準答案",
+                stopSpeak: "停止播放",
+                teacherName: "通德學校陳Sir",
+                studentName: "我 (考生)"
+            },
+            en: {
+                statusOnline: "Online • 1-on-1 Interview Coaching",
+                statusTyping: "Mr. Chan is typing...",
+                catSelf: "Self-Intro",
+                catSchool: "School Life",
+                catReading: "Books & Goals",
+                catSituational: "Thinking",
+                catNews: "Current Affairs",
+                btnPickQ: "Pick Topic",
+                btnNewQ: "Random Q",
+                modalTitle: "📋 English Question Bank (Click to Practice)",
+                modalAll: "All Topics",
+                welcome: "Welcome to Mr. Chan's Interview Room! Complete the 3-step door etiquette first.",
+                etiquetteBadge: "🚪 Interview Etiquette: 3-Step Entry",
+                etiquetteDesc: "Please complete these 3 actions in order to begin the interview:",
+                etiquetteDone: "✅ Etiquette completed! Great first impression!",
+                step1: "1. Knock",
+                step2: "2. Nod",
+                step3: "3. Greet",
+                placeholder: "Type your English answer to Mr. Chan...",
+                speakQ: "Listen to Question (EN)",
+                speakModel: "Listen to Model Answer (EN)",
+                stopSpeak: "Stop",
+                teacherName: "Mr. Chan (Tung Tak School)",
+                studentName: "Me (Candidate)"
+            }
+        };
+
+        // 完整升中面試題庫（涵蓋《經緯線》《新聞透視》11大主題 + 模擬面試PDF全套中英文題目 + 專屬答題教學與標準答案）
+        const questionBank = {
+            yue: {
+                self: [
+                    {
+                        question: "【個人背景】你好！歡迎嚟到通德學校面試。請你用一分鐘簡單介紹自己，並講出你嘅優點同缺點。",
+                        hint: "陳Sir貼士：講優點要真誠謙虛，講缺點時記得補充你正在點樣改善。",
+                        howToAnswer: [
+                            "第一步（禮貌問候與基本資料）：微笑講「陳Sir早晨」，講出姓名、就讀小學同性格特點。",
+                            "第二步（優點加例子）：講一個最突出嘅優點（例如有責任感），用擔任班長或風紀嘅小事證明。",
+                            "第三步（缺點與改善方法）：講一個無傷大雅嘅小缺點（例如有時太心急），並說明你點樣改善緊。"
+                        ],
+                        modelAnswer: "陳Sir早晨！我叫陳大文，今年喺通德小學讀六年級。我性格開朗樂觀，最鍾意閱讀同打羽毛球。我覺得自己最大嘅優點係有責任感，喺學校擔任風紀隊長期間，我每日都準時當值協助老師維持秩序。至於缺點方面，我有時做事會比較心急，所以我而家養成咗做完功課一定再細心檢查兩次嘅習慣，希望升中之後可以做得更加好！",
+                        keywords: ["性格開朗", "有責任感", "細心檢查", "精益求精"]
+                    },
+                    {
+                        question: "【個人背景】請你介紹自己的家庭成員，平時你們會一齊做甚麼活動？",
+                        hint: "陳Sir貼士：展現溫馨和睦嘅家庭關係，分享同家人相處嘅開心點滴。",
+                        howToAnswer: [
+                            "第一步（家庭成員簡介）：清楚講出屋企有邊幾位成員同各自嘅性格或職業。",
+                            "第二步（親子共同活動）：分享週末或假期一齊做嘅活動（例如行山、煮飯、睇書傾偈）。",
+                            "第三步（家庭對你嘅影響）：總結家人點樣支持你成長，表達對屋企人嘅感恩。"
+                        ],
+                        modelAnswer: "陳Sir你好！我屋企有四位成員，包括爸爸、媽媽、妹妹同我。爸爸為人幽默，媽媽就非常細心照顧我哋起居飲食。每逢週末，我哋一家人都會一齊去郊野公園行山或者去圖書館睇書，夜晚食飯時仲會互相分享學校嘅趣事。屋企人嘅鼓勵令我學識咗要懂得關愛同體諒別人。",
+                        keywords: ["和睦溫馨", "互相支持", "親子時光", "懂得感恩"]
+                    },
+                    {
+                        question: "【個人背景】如果你要用一種動物來形容自己，你會選擇邊一種動物？為甚麼？",
+                        hint: "陳Sir貼士：揀一種正面動物（如海豚、螞蟻、蜜蜂），再用自己嘅日常行為作例子。",
+                        howToAnswer: [
+                            "第一步（直接講出動物名稱）：開門見山講出你選擇嘅動物，吸引考官注意。",
+                            "第二步（扣連動物特質與自己性格）：講出該動物嘅兩個優點，並用你嘅校園生活例子作對照。",
+                            "第三步（展望升中表現）：表達希望將呢份特質帶入中學生活。"
+                        ],
+                        modelAnswer: "陳Sir你好！如果用一種動物形容自己，我會選擇海豚。因為海豚唔單止聰明活潑，仲非常重視團隊合作，會互相照顧同伴。喺學校入面，我好鍾意同同學一齊討論功課同參加小組活動，當有同學遇到困難時，我亦好樂意主動伸出援手。我希望升中之後都可以好似海豚咁充滿活力，融入新集體！",
+                        keywords: ["團隊合作", "充滿活力", "樂於助人", "融入集體"]
+                    },
+                    {
+                        question: "【個人背景】你將來想做甚麼職業？你現在會點樣為呢個夢想做準備？",
+                        hint: "陳Sir貼士：講出職業嘅社會意義，並扣連而家努力讀書培養嘅能力。",
+                        howToAnswer: [
+                            "第一步（講出理想職業）：清晰講出你嘅志向。",
+                            "第二步（解釋原因與意義）：講出點解鍾意呢份職業，同埋點樣幫到社會。",
+                            "第三步（現階段行動）：講出你而家喺學業同課外活動點樣裝備自己。"
+                        ],
+                        modelAnswer: "陳Sir你好！我將來希望成為一名醫生。因為我覺得醫生能夠用專業知識幫病人減輕痛苦，守護市民健康，係一份好有意義嘅工作。為咗實現呢個夢想，我而家特別努力讀好常識同英文科，平時亦會多睇科普書籍培養好奇心同細心觀察嘅能力。",
+                        keywords: ["守護健康", "有意義", "科普書籍", "裝備自己"]
+                    },
+                    {
+                        question: "【個人背景】請描述一次難忘的比賽經歷，或者介紹一個使你最感自豪的獎項。",
+                        hint: "陳Sir貼士：重點唔止係贏輸，而係賽前準備嘅堅持同遇到挫折點樣克服。",
+                        howToAnswer: [
+                            "第一步（交代比賽背景）：講清楚係咩比賽同埋幾時參加。",
+                            "第二步（描述困難與堅持）：講出準備過程中遇到嘅挑戰同你點樣克服。",
+                            "第三步（收穫與反思）：講出呢次經歷教識你咩道理。"
+                        ],
+                        modelAnswer: "陳Sir你好！令我最難忘嘅係五年級參加校際朗誦節。起初我上台練習時好緊張，成日唔記得台詞，但我無放棄，每日放學都對住塊鏡練習語氣同表情，又請教老師意見。最後我雖然只係攞到優異獎，但呢次經歷令我明白到『台上一分鐘，台下十年功』，只要堅持努力就一定會見到進步。",
+                        keywords: ["台下十年功", "克服緊張", "堅持不懈", "獲益良多"]
+                    },
+                    {
+                        question: "【個人背景】你喜歡在空餘時間做甚麼？這些興趣對你有甚麼幫助？",
+                        hint: "陳Sir貼士：揀一動一靜嘅健康興趣，講出點樣培養專注力或團隊精神。",
+                        howToAnswer: [
+                            "第一步（列舉課餘興趣）：講出兩項健康有益嘅活動（例如閱讀、砌模型或打籃球）。",
+                            "第二步（分享具體收穫）：解釋活動點樣幫你減壓、訓練耐性或學識合作。",
+                            "第三步（展望中學生活）：希望升中後繼續發展呢啲興趣。"
+                        ],
+                        modelAnswer: "陳Sir你好！我空餘時間最鍾意睇科普雜誌同打籃球。睇書可以幫我擴闊視野、增長課外知識；而打籃球唔單止可以強身健體、舒緩溫習壓力，仲令我學識點樣同隊友互相配合、建立默契。我希望升中之後都可以參加學校嘅籃球隊同閱讀學會！",
+                        keywords: ["一動一靜", "擴闊視野", "強身健體", "團隊默契"]
+                    }
+                ],
+                school: [
+                    {
+                        question: "【學校生活】請你介紹你的學校生活，你的小學最大特色是甚麼？",
+                        hint: "陳Sir貼士：讚賞母校關愛氛圍、老師教導或特色活動，展現感恩之心。",
+                        howToAnswer: [
+                            "第一步（總括校園氣氛）：用一兩個詞語形容你嘅小學生活（例如多姿多彩、充滿關愛）。",
+                            "第二步（舉出學校特色）：具體介紹學校嘅特色課程或活動（例如環保教育、體藝活動）。",
+                            "第三步（表達感恩）：感謝老師悉心教導同同學陪伴。"
+                        ],
+                        modelAnswer: "陳Sir你好！我嘅小學生活非常充實愉快。我覺得母校最大嘅特色係關愛校園文化同埋重視全人發展，除咗日常課堂之外，學校仲會舉辦好多體驗式學習同戶外考察活動，令我哋可以走出課室學習。我好感謝老師六年來嘅悉心教導，令我建立咗良好嘅學習基礎。",
+                        keywords: ["多姿多彩", "全人發展", "關愛校園", "悉心教導"]
+                    },
+                    {
+                        question: "【學校生活】你最喜歡甚麼科目？為甚麼？你在學校擔任過甚麼職務？",
+                        hint: "陳Sir貼士：講出對科目嘅熱情與學習方法，並分享服務同學嘅經驗。",
+                        howToAnswer: [
+                            "第一步（講出最愛科目及原因）：清晰講出科目名稱，舉出課堂有趣嘅學習經歷。",
+                            "第二步（介紹校內職務）：分享擔任班長、風紀或服務生嘅工作內容。",
+                            "第三步（總結成長收穫）：說明點樣透過職務培養責任感與溝通能力。"
+                        ],
+                        modelAnswer: "陳Sir你好！我最鍾意常識科，因為可以透過科學實驗同專題研習探索大自然奧秘，令我覺得學習好有趣。喺學校入面，我擔任過班長同圖書館管理員，負責幫老師派發通告同整理圖書。呢啲職務唔單止訓練咗我嘅組織能力，仲令我學識點樣有禮貌咁幫助同學。",
+                        keywords: ["探索奧秘", "主動學習", "組織能力", "服務同學"]
+                    },
+                    {
+                        question: "【學校生活】如果學校推行環保計劃，你會建議舉辦甚麼活動？",
+                        hint: "陳Sir貼士：提出可行又有創意嘅點子，例如「無膠午膳日」或「二手書漂流」。",
+                        howToAnswer: [
+                            "第一步（提出具體活動名稱）：清晰講出你建議嘅環保活動。",
+                            "第二步（說明推行方法）：簡單講解點樣吸引全校同學參與。",
+                            "第三步（預期環保成效）：講出活動對校園同地球嘅好處。"
+                        ],
+                        modelAnswer: "陳Sir你好！如果學校推行環保計劃，我會建議舉辦『二手好書與文具漂流站』。好多同學每年升班都會有好多九成新嘅課外書或者多出嚟嘅文具，透過呢個漂流站，同學可以將物資捐出嚟同其他人交換，既可以減少浪費、實踐資源循環再用，又可以推動校園閱讀風氣，一舉兩得！",
+                        keywords: ["資源循環", "減少浪費", "一舉兩得", "環保意識"]
+                    },
+                    {
+                        question: "【學校生活】你喜不喜歡自己的學校？你會送甚麼禮物給母校，以表達感激之情？",
+                        hint: "陳Sir貼士：禮物可以係實物心意，亦可以係升中後努力成才為母校爭光。",
+                        howToAnswer: [
+                            "第一步（表達對母校嘅喜愛）：肯定回答好鍾意母校並簡述原因。",
+                            "第二步（講出禮物與背後意義）：介紹你想送嘅禮物，重點在於心意。",
+                            "第三步（承諾未來表現）：承諾升中後會繼續發揚母校校訓。"
+                        ],
+                        modelAnswer: "陳Sir你好！我非常鍾意我嘅母校。如果可以送一份禮物俾母校，我會親手製作一本『感恩紀念冊』，收集全級同學對老師嘅感謝說話同校園生活相片，送俾學校圖書館收藏。同時，我亦會將努力學習、品行端正當作送俾母校最好嘅禮物，希望將來能夠為母校爭光！",
+                        keywords: ["飲水思源", "感恩之心", "品行端正", "為校爭光"]
+                    },
+                    {
+                        question: "【學校生活】請你介紹你一位最要好的同學，為甚麼你們會成為好朋友？",
+                        hint: "陳Sir貼士：講出好朋友嘅優點，以及你們互相鼓勵、共同進步嘅小故事。",
+                        howToAnswer: [
+                            "第一步（介紹好朋友）：講出同學嘅稱呼同認識經過。",
+                            "第二步（分享互助事例）：講一件你哋一齊溫習或互相幫忙嘅事。",
+                            "第三步（總結友誼價值）：講出好朋友對你成長嘅正面影響。"
+                        ],
+                        modelAnswer: "陳Sir你好！我最要好嘅同學係小智。我哋由三年級開始同班，佢為人誠實可靠又好樂於助人。記得有一次我病咗請假幾日，佢每日放學都主動幫我抄低功課同筆記，仲打電話鼓勵我。我哋平時亦會一齊溫習互相提問，呢份互相扶持、共同進步嘅友誼令我非常珍惜。",
+                        keywords: ["誠實可靠", "互相扶持", "共同進步", "珍惜友誼"]
+                    }
+                ],
+                reading: [
+                    {
+                        question: "【閱讀習慣】請介紹一本你最喜歡的書，為甚麼你會推薦這本書？",
+                        hint: "陳Sir貼士：講清楚書名、作者、故事大綱，重點講出本書帶俾你嘅啟發。",
+                        howToAnswer: [
+                            "第一步（交代書名與題材）：清晰講出書名同故事類型。",
+                            "第二步（簡述故事內容）：用兩三句概括主角經歷。",
+                            "第三步（分享閱讀啟發）：講出本書教識你咩道理。"
+                        ],
+                        modelAnswer: "陳Sir你好！我最鍾意嘅書係《小王子》。故事講述小王子離開自己嘅星球去到唔同地方旅行，最後喺地球明白到愛與責任嘅真諦。書入面有句說話『真正重要嘅嘢用眼睛係睇唔到，要用心地去感受』令我印象好深刻，提醒我要珍惜身邊嘅家人同朋友。",
+                        keywords: ["愛與責任", "印象深刻", "用心感受", "獲益良多"]
+                    },
+                    {
+                        question: "【閱讀習慣】請用一個成語形容你最喜愛的書中人物？你為甚麼用這個成語？",
+                        hint: "陳Sir貼士：揀一個正面成語（如「足智多謀」、「堅毅不屈」），再用書中情節解釋。",
+                        howToAnswer: [
+                            "第一步（講出成語與人物）：直接講出成語同該角色出自邊本書。",
+                            "第二步（舉出書中情節）：用角色遇到困難時嘅行動證明呢個成語。",
+                            "第三步（講出對自己嘅啟發）：表達你想向呢位人物學習嘅地方。"
+                        ],
+                        modelAnswer: "陳Sir你好！我會用『堅毅不屈』嚟形容《老人與海》入面嘅老漁夫聖地亞哥。佢連續八十四日都捉唔到魚，但從來無放棄，最後終於憑住驚人嘅毅力同大馬林魚搏鬥成功。呢位人物教識我，面對學習上嘅困難時一定要堅持到底、永不言敗！",
+                        keywords: ["堅毅不屈", "永不言敗", "驚人毅力", "深受啟發"]
+                    },
+                    {
+                        question: "【閱讀習慣】如果你是學校閱讀大使，你會用甚麼方法來推動學校的閱讀風氣？",
+                        hint: "陳Sir貼士：建議舉辦有趣互動嘅閱讀活動吸引同學。",
+                        howToAnswer: [
+                            "第一步（角色定位）：表達好榮幸擔任閱讀大使，希望令同學愛上閱讀。",
+                            "第二步（提出兩個具體方法）：例如早會好書推介、設立班際閱讀龍虎榜。",
+                            "第三步（總結成效）：令閱讀成為校園日常樂趣。"
+                        ],
+                        modelAnswer: "陳Sir你好！如果我係學校閱讀大使，我會用兩個方法推動閱讀風氣：第一，喺每星期早會舉辦『一分鐘好書推介』，用生動有趣嘅故事懸念吸引同學去借書；第二，舉辦『好書漂流同閱讀心得牆』，鼓勵同學寫低睇完書嘅感受互相交流，令大家覺得閱讀係一件好有樂趣嘅事。",
+                        keywords: ["推動風氣", "生動有趣", "互相交流", "愛上閱讀"]
+                    },
+                    {
+                        question: "【中學志願】請你說出想讀這間中學的原因，你怎樣應付中學各科以全英語教學（EMI）？",
+                        hint: "陳Sir貼士：讚賞中學全人發展，並講出預習生字、多聽多講嘅積極態度。",
+                        howToAnswer: [
+                            "第一步（報讀原因）：讚賞中學優良校風、豐富課外活動及全人教育理念。",
+                            "第二步（應對全英語教學方法）：講出具體學習策略（如課前預習生字、多睇英文書）。",
+                            "第三步（展現信心）：表達唔怕犯錯、主動請教老師嘅積極態度。"
+                        ],
+                        modelAnswer: "陳Sir你好！我好欣賞貴校校風純樸，而且注重學生嘅全人發展同語文能力培養，所以我好希望能夠入讀。至於應付全英語教學，我已經開始喺課餘時間多睇英文故事書同英文新聞，升中後我亦會堅持課前預習各科嘅英文專有名詞，上堂時唔怕犯錯、積極舉手發問，相信好快就能夠適應！",
+                        keywords: ["校風純樸", "全人發展", "課前預習", "積極發問"]
+                    },
+                    {
+                        question: "【中學志願】你對中學生活有甚麼期望？你想在中學參加甚麼課外活動？",
+                        hint: "陳Sir貼士：展現對中學新階段嘅期待，並平衡學業與課外活動發展。",
+                        howToAnswer: [
+                            "第一步（表達期待心情）：講出對升中結識新朋友、學習新科目嘅興奮與期待。",
+                            "第二步（心儀課外活動）：講出想參加嘅學會或校隊（如辯論隊、科學學會或合唱團）。",
+                            "第三步（自我期許）：承諾做好時間管理，兼顧學業與興趣。"
+                        ],
+                        modelAnswer: "陳Sir你好！我對中學生活充滿期待，希望可以認識更多志同道合嘅新朋友，並且學習更多元化嘅科目。課外活動方面，我最想參加學校嘅辯論隊同科學學會，因為可以訓練我嘅邏輯思維、膽量同動手做實驗嘅能力。我亦會學好時間管理，做到學業與興趣平衡發展！",
+                        keywords: ["充滿期待", "志同道合", "邏輯思維", "時間管理"]
+                    }
+                ],
+                situational: [
+                    {
+                        question: "【思考與意見】在生活中，電腦、手提電話和電視，如果要刪除其中一樣，你會選哪樣？為甚麼？",
+                        hint: "陳Sir貼士：比較三者功能，言之成理即可。",
+                        howToAnswer: [
+                            "第一步（明確作出選擇）：直接講出你會刪除邊一樣（通常建議刪除電視）。",
+                            "第二步（比較三者功能）：解釋電腦同手機喺學習同緊急聯絡上嘅不可替代性。",
+                            "第三步（指出額外好處）：說明刪除電視仲可以減少被動娛樂、保護視力同增加親子溝通。"
+                        ],
+                        modelAnswer: "陳Sir你好！如果一定要刪除其中一樣，我會選擇刪除電視。因為電腦係我哋做專題研習、打字同學習程式設計嘅重要工具，而手提電話就方便我哋出街時隨時同家人聯絡、確保安全。至於電視嘅新聞同資訊，其實都可以透過電腦有節制咁瀏覽，刪除電視仲可以令屋企人多啲面對面傾偈嘅時間！",
+                        keywords: ["不可替代", "有節制", "面對面溝通", "權衡輕重"]
+                    },
+                    {
+                        question: "【思考與意見】你認為學生的優異成績，還是學生的良好品行較重要？為甚麼？",
+                        hint: "陳Sir貼士：強調「品行優先，學業並重」，有良好品德先能夠貢獻社會。",
+                        howToAnswer: [
+                            "第一步（表明立場）：指出良好品行更為重要，同時學業成績亦不可忽視。",
+                            "第二步（闡述原因）：解釋品行係做人嘅根本（誠實、尊重、責任感），影響一生。",
+                            "第三步（總結平衡發展）：說明有好品德加上努力學習，先能成為真正優秀嘅學生。"
+                        ],
+                        modelAnswer: "陳Sir你好！我認為良好品行比優異成績更加重要。因為成績好固然代表學習能力強，但誠實、有禮貌同有責任感等良好品德，先至係做人處事嘅根本。如果一個人只有好成績但唔識得尊重別人，好難喺團隊入面同人合作。當然，我亦會努力兼顧學業，做到『品學兼優』！",
+                        keywords: ["做人根本", "品學兼優", "尊重別人", "責任感"]
+                    },
+                    {
+                        question: "【處境應變】假設你同同學一齊做專題研習，但有位組員成日唔交功課又唔覆訊息，仲有兩日就交，你會點做？",
+                        hint: "陳Sir貼士：先主動致電關心了解原因、合理重新分工，必要時向老師求助。",
+                        howToAnswer: [
+                            "第一步（冷靜溝通了解原因）：唔好即刻責怪，改為直接打電話關心佢係咪遇到困難。",
+                            "第二步（靈活調整分工）：根據剩餘時間，將複雜部分重新分配俾其他組員，俾佢負責較易完成嘅部分。",
+                            "第三步（必要時向老師匯報）：如仍無法聯絡，如實向老師報告並確保準時交功課。"
+                        ],
+                        modelAnswer: "陳Sir你好！遇到呢個情況，我首先會保持冷靜，直接打電話俾嗰位組員，關心佢係咪因為屋企有事或者唔識做所以無覆訊息。了解原因之後，我會同其他組員商量重新分配工作，將最急嘅部分由我哋先分擔完成，再分配一項簡單啲嘅資料整理俾佢。如果真係聯絡唔到，我哋亦會如實向老師匯報，確保專題研習能夠準時完成。",
+                        keywords: ["保持冷靜", "主動關心", "靈活分工", "團隊責任"]
+                    },
+                    {
+                        question: "【思考與意見】假如你要為香港選出一種食物參加世界美食比賽，你會選哪一種食物？",
+                        hint: "陳Sir貼士：推介蛋撻、菠蘿油或點心，介紹佢中西合璧嘅飲食文化特色。",
+                        howToAnswer: [
+                            "第一步（講出美食名稱）：直接推介最具香港代表性嘅美食（例如港式蛋撻或點心）。",
+                            "第二步（介紹色香味與文化特色）：講出佢口感豐富同中西合璧嘅飲食文化背景。",
+                            "第三步（推廣香港形象）：講出希望透過美食吸引世界各地朋友認識香港。"
+                        ],
+                        modelAnswer: "陳Sir你好！我會揀『港式蛋撻』代表香港參加世界美食比賽。因為蛋撻外皮酥脆、蛋漿香滑，唔單止老少咸宜，仲反映咗香港中西文化匯聚嘅飲食特色。我希望世界各地嘅評判食到蛋撻嘅時候，都可以感受到香港人熱情好客同精益求精嘅精神！",
+                        keywords: ["中西合璧", "老少咸宜", "飲食文化", "熱情好客"]
+                    },
+                    {
+                        question: "【思考與意見】要提高快樂指數，你覺得哪項最重要：金錢、健康、還是智慧？為甚麼？",
+                        hint: "陳Sir貼士：通常建議選擇「健康」或「智慧」，並說明沒有健康就無法享受一切。",
+                        howToAnswer: [
+                            "第一步（清晰作出選擇）：直接講出「健康」最重要。",
+                            "第二步（比較三者關係）：健康好似數字「1」，金錢同智慧係後面嘅「0」，無咗健康一切歸零。",
+                            "第三步（總結正面生活態度）：保持身心健康，再用智慧創造幸福生活。"
+                        ],
+                        modelAnswer: "陳Sir你好！我認為『健康』對提高快樂指數最重要。因為健康就好似數字『1』，而金錢同智慧就係後面嘅『0』，如果無咗健康呢個『1』，擁有再多財富都無辦法好好享受。只要我哋保持身心健康，再加上平時累積嘅智慧同努力，自然就能夠擁有快樂充實嘅人生！",
+                        keywords: ["身心健康", "不可或缺", "充實人生", "懂得感恩"]
+                    }
+                ],
+                news: [
+                    {
+                        question: "【時事熱話・科技與青少年】你贊成香港效法外國，立法禁止16歲以下青少年使用社交媒體嗎？為甚麼？",
+                        hint: "陳Sir貼士：用「立場 + 兩個原因 + 建議」框架作答，兼顧保護青少年與自律教育。",
+                        howToAnswer: [
+                            "第一步（清晰表明立場）：講出你贊成定有保留（例如有條件贊成，或認為教育比一刀切禁止更有效）。",
+                            "第二步（兩個原因分析）：指出過度使用社媒會導致睡眠不足同網絡欺凌，但完全禁止又可能影響獲取資訊。",
+                            "第三步（提出改善建議）：建議限制每日使用時間，配合學校數碼素養教育同家長陪伴。"
+                        ],
+                        modelAnswer: "陳Sir你好！對於立法禁止16歲以下青少年使用社交媒體，我認為『加強教育與限制時間』比完全禁止更加有效。雖然立法可以減少青少年接觸不良資訊同網絡欺凌嘅風險，但如果一刀切禁止，同學亦會失去透過網絡學習新知識同同朋友交流嘅機會。我建議政府規定平台設立『青少年模式』限制每日使用時間，同時學校加強網絡安全教育，培養我哋嘅自律能力。",
+                        keywords: ["數碼素養", "一刀切", "網絡安全", "培養自律"]
+                    },
+                    {
+                        question: "【時事熱話・人寵共融】你支持政府放寬法例，容許更多餐廳成為『寵物友善食肆』嗎？如何平衡衛生與寵物主人的需要？",
+                        hint: "陳Sir貼士：兼顧不同持份者（養寵物人士、怕狗或過敏市民、食肆）嘅需要。",
+                        howToAnswer: [
+                            "第一步（表明平衡立場）：支持逐步推行，但必須有清晰衛生指引。",
+                            "第二步（分析不同持份者需要）：照顧寵物主人想帶毛孩外出嘅心願，同時體諒怕狗或對毛髮敏感市民嘅擔憂。",
+                            "第三步（提出雙贏建議）：建議食肆劃分戶外座位或獨立專區，並保持環境清潔。"
+                        ],
+                        modelAnswer: "陳Sir你好！我支持喺有清晰衛生指引下，容許部分餐廳成為『寵物友善食肆』。因為香港越嚟越多家庭飼養寵物，呢個措施可以促進人寵共融同帶動食肆生意；但同時我哋亦要顧及怕狗或者對動物毛髮敏感嘅食客。我建議餐廳可以劃分戶外用餐區或獨立寵物專區，並規定寵物必須繫上牽引繩，咁就可以做到互相尊重、雙贏共融。",
+                        keywords: ["人寵共融", "不同持份者", "衛生指引", "互相尊重"]
+                    },
+                    {
+                        question: "【時事熱話・環保與減廢】網購非常方便，但帶來大量包裝廢物。你認為應該由誰負起主要減廢責任？",
+                        hint: "陳Sir貼士：指出政府、商戶同市民三方各有責任，缺一不可。",
+                        howToAnswer: [
+                            "第一步（總括立場）：指出減廢唔係單靠一方，而係需要商戶、市民同政府三方合作。",
+                            "第二步（分別說明三方責任）：商戶減少過度包裝、市民理性消費並回收紙箱、政府完善回收設施。",
+                            "第三步（個人承諾）：講出自己平時點樣實踐綠色消費。"
+                        ],
+                        modelAnswer: "陳Sir你好！我認為減少網購包裝廢物需要商戶、市民同政府三方共同承擔責任。首先，商戶應該採用可降解或簡約包裝，避免過度使用膠紙同氣泡紙；其次，我哋作為消費者應該減少衝動購物，拆完快遞後將紙皮箱分類回收；最後，政府亦可以加強宣傳同回收配套。只要大家每人行多一步，就可以大大減輕堆填區嘅壓力。",
+                        keywords: ["三方合作", "源頭減廢", "簡約包裝", "綠色消費"]
+                    },
+                    {
+                        question: "【時事熱話・教育與科技】你贊成使用電子課本取代傳統課本嗎？為甚麼？",
+                        hint: "陳Sir貼士：比較電子書（輕便、互動性強）與紙本書（保護視力、方便筆記）嘅優缺點。",
+                        howToAnswer: [
+                            "第一步（表明立場）：認為『電子課本與傳統課本並用』最為理想，唔建議完全取代。",
+                            "第二步（分析兩者優缺點）：電子書可以減輕書包重量同有影片互動，但長期睇屏幕容易令眼睛疲勞。",
+                            "第三步（總結建議）：建議互動性強嘅科目用電子書，需要深度閱讀同寫筆記嘅科目保留紙本書。"
+                        ],
+                        modelAnswer: "陳Sir你好！我唔贊成用電子課本完全取代傳統課本，我認為兩者配合使用最為理想。電子課本最大嘅好處係輕便，可以大大減輕我哋書包嘅重量，而且入面有動畫同聲音，令學習更加生動；但傳統紙本書就唔會傷眼睛，亦方便我哋用筆寫低重點筆記。如果學校能夠靈活結合兩者優點，學習效果一定會更加好！",
+                        keywords: ["靈活結合", "減輕書包", "保護視力", "學習效果"]
+                    },
+                    {
+                        question: "【時事熱話・社會公德與保育】近年香港出現好多夾公仔舖頭，但傳統文具店就漸漸消失，你點睇呢種轉變？我哋應唔應該保育傳統小店？",
+                        hint: "陳Sir貼士：肯定傳統小店承載社區人情味與集體回憶，建議結合創意轉型。",
+                        howToAnswer: [
+                            "第一步（表達對轉變嘅看法）：理解商業市場會隨潮流轉變，但對傳統小店消失感到可惜。",
+                            "第二步（說明保育價值）：傳統文具店承載咗社區人情味同幾代人嘅集體回憶，唔係冰冷機器可以取代。",
+                            "第三步（提出活化建議）：建議傳統小店加入文創特色或社交平台宣傳，吸引年輕一代光顧。"
+                        ],
+                        modelAnswer: "陳Sir你好！我覺得商業舖頭隨潮流轉變好正常，但見到傳統文具店漸漸消失，我都覺得好可惜。因為傳統小店唔單止賣文具，仲充滿濃濃嘅社區人情味，承載住我哋嘅集體回憶。我認為我哋應該支持保育傳統小店，例如鼓勵小店加入本土文創設計或者舉辦工作坊，將傳統特色同新時代創意結合，令小店可以繼續傳承落去。",
+                        keywords: ["社區人情味", "集體回憶", "文化傳承", "創意轉型"]
+                    },
+                    {
+                        question: "【時事熱話・未來職場與AI】如果將來 AI 可以取代好多傳統白領工作，你認為我哋而家讀書應該重點培養咩能力，先唔會被淘汰？",
+                        hint: "陳Sir貼士：強調創意思維、同理心、人際溝通及終身學習能力。",
+                        howToAnswer: [
+                            "第一步（正面面對科技轉變）：認同 AI 發展迅速，但我哋只要掌握人類獨特優勢就唔會被淘汰。",
+                            "第二步（列舉兩項核心能力）：第一係創意思維同解難能力；第二係同理心同人際溝通能力。",
+                            "第三步（總結學習態度）：保持好奇心同終身學習態度，學識善用 AI 做助手。"
+                        ],
+                        modelAnswer: "陳Sir你好！面對 AI 科技發展，我認為我哋而家讀書應該重點培養『創意思維』同『同理心與人際溝通能力』。因為 AI 雖然擅長處理數據，但佢無辦法取代人類真摯嘅情感關懷、團隊合作精神同天馬行空嘅創意。只要我哋保持好奇心同終身學習嘅態度，學識點樣善用 AI 幫我哋解決問題，將來就一定能夠開創新機遇！",
+                        keywords: ["創意思維", "同理心", "終身學習", "開創新機遇"]
+                    },
+                    {
+                        question: "【時事熱話・身心健康】調查指好多香港學生睡眠不足同缺乏運動，你認為主要原因係咩？你有咩改善建議？",
+                        hint: "陳Sir貼士：從時間管理與電子產品誘惑兩方面分析，提出具體作息計劃。",
+                        howToAnswer: [
+                            "第一步（分析兩大主因）：一方面功課與課外活動多，另一方面好多同學睡前習慣睇手機或打機。",
+                            "第二步（提出個人改善建議）：善用時間表提高溫習效率，並設定「睡前一小時無屏幕時間」。",
+                            "第三步（鼓勵每日運動）：抽空進行跳繩、跑步或球類運動，保持精力充沛。"
+                        ],
+                        modelAnswer: "陳Sir你好！我認為學生睡眠不足同缺乏運動，主要原因除咗功課繁忙之外，更重要係睡前花太多時間使用手機或電子產品。要改善呢個問題，我建議同學制定每日時間表，放學後先集中精神完成功課，並規定自己睡前一小時唔再睇屏幕；同時每星期抽三日做半小時帶氧運動，咁樣上堂精神同學習效率都會大大提升！",
+                        keywords: ["時間管理", "無屏幕時間", "帶氧運動", "提升效率"]
+                    },
+                    {
+                        question: "【時事熱話・銀髮共融】香港人口日漸老化，你認為社會可以點樣善用退休長者嘅經驗，同時減少佢哋嘅孤獨感？",
+                        hint: "陳Sir貼士：提倡「長幼共融」與義工服務，讓長者發揮所長。",
+                        howToAnswer: [
+                            "第一步（肯定長者價值）：指出退休長者擁有豐富人生經驗同智慧，係社會嘅寶貴資產。",
+                            "第二步（提出具體共融措施）：例如邀請長者到學校擔任故事大使、工藝導師或社區義工。",
+                            "第三步（表達年輕一代責任）：我哋平時應該多關心家中長輩，教佢哋使用智能手機保持聯絡。"
+                        ],
+                        modelAnswer: "陳Sir你好！我覺得退休長者擁有豐富嘅人生智慧同工作經驗，係社會非常寶貴嘅資產。學校同社區可以邀請長者擔任『故事大使』或者傳統工藝導師，將佢哋嘅專長傳授俾年輕一代；而我哋平時亦可以多啲探望長輩、教佢哋用手機視像傾偈。咁樣既可以令長者繼續發光發熱、減少孤獨感，又可以促進長幼共融！",
+                        keywords: ["長幼共融", "寶貴資產", "發光發熱", "關愛長者"]
+                    }
+                ]
+            },
+            en: {
+                self: [
+                    {
+                        question: "Good morning! I am Mr. Chan from Tung Tak School. Please introduce yourself and your family, and tell me your strengths and weaknesses.",
+                        hint: "Mr. Chan's Tip: Speak with a smile, mention your family members warmly, and explain how you improve your weakness.",
+                        howToAnswer: [
+                            "Step 1 (Greeting & Basic Info): Start with 'Good morning, Mr. Chan', state your name, primary school, and hobbies.",
+                            "Step 2 (Family & Strength): Briefly introduce your family and share one strength with a school example.",
+                            "Step 3 (Weakness & Improvement): Mention a minor weakness and how you are actively improving it."
+                        ],
+                        modelAnswer: "Good morning, Mr. Chan. My name is David Chan, and I am a Primary Six student. There are four people in my family: my parents, my younger sister, and me. We love hiking together on weekends. My greatest strength is being responsible, as I serve as a school prefect. Sometimes I can be a bit impatient, so I now remind myself to double-check my work carefully.",
+                        keywords: ["responsible", "school prefect", "double-check", "positive attitude"]
+                    },
+                    {
+                        question: "What do you like doing in your spare time, and what do you want to be when you grow up?",
+                        hint: "Mr. Chan's Tip: Connect your hobbies and dream career to positive values like helping others.",
+                        howToAnswer: [
+                            "Step 1 (Spare Time Hobbies): Mention 1-2 healthy hobbies and why you enjoy them.",
+                            "Step 2 (Dream Job): State your future career clearly.",
+                            "Step 3 (Action Plan): Explain how you are preparing for your dream now."
+                        ],
+                        modelAnswer: "Good morning, Mr. Chan. In my spare time, I enjoy reading science books and playing badminton with my friends because they keep my mind sharp and my body healthy. When I grow up, I want to be an engineer to design eco-friendly buildings for Hong Kong. Right now, I am working hard on Mathematics and Science to build a strong foundation.",
+                        keywords: ["keep my mind sharp", "eco-friendly", "strong foundation", "spare time"]
+                    },
+                    {
+                        question: "What is your favourite food, festival, or subject? Please choose one and explain why.",
+                        hint: "Mr. Chan's Tip: Pick something meaningful to you and share a warm story or reason.",
+                        howToAnswer: [
+                            "Step 1 (Direct Choice): State your favourite festival or subject clearly.",
+                            "Step 2 (Describe & Explain): Share what makes it special and memorable.",
+                            "Step 3 (Positive Value): Connect it to family bonding or personal growth."
+                        ],
+                        modelAnswer: "Good morning, Mr. Chan. My favourite festival is the Mid-Autumn Festival. On that night, my whole family gathers for dinner, eats mooncakes, and plays with lanterns in the park under the bright full moon. I love this festival because it symbolizes family reunion and reminds me to cherish the time spent with my loved ones.",
+                        keywords: ["Mid-Autumn Festival", "family reunion", "symbolizes", "cherish"]
+                    },
+                    {
+                        question: "Can you share an unforgettable experience or a proud achievement in your primary school years?",
+                        hint: "Mr. Chan's Tip: Focus on the effort, teamwork, and lesson learned rather than just winning.",
+                        howToAnswer: [
+                            "Step 1 (Set the Scene): Mention what event or competition it was and when it happened.",
+                            "Step 2 (Challenge & Effort): Explain how you overcame nervousness or difficulties.",
+                            "Step 3 (Lesson Learned): Share what you gained from the experience."
+                        ],
+                        modelAnswer: "Good morning, Mr. Chan. An unforgettable experience was joining the Inter-School Speech Festival in Primary Five. At first, I felt very nervous speaking on stage, so I practised in front of a mirror every day and asked my teacher for advice. Although I won a Merit Award, I learned that practice makes perfect and confidence comes from hard work.",
+                        keywords: ["unforgettable", "practice makes perfect", "confidence", "hard work"]
+                    }
+                ],
+                school: [
+                    {
+                        question: "Do you like your primary school? Why? What club would you like to join if you study in our secondary school?",
+                        hint: "Mr. Chan's Tip: Praise your teachers and classmates, then connect your interests to a secondary school club.",
+                        howToAnswer: [
+                            "Step 1 (Gratitude to Primary School): Express your love for your primary school and teachers.",
+                            "Step 2 (Target Secondary School Club): Name a specific club (e.g., English Drama Club, Robotics Club, or Scout).",
+                            "Step 3 (Expected Contribution): Share what you hope to learn and contribute."
+                        ],
+                        modelAnswer: "Good morning, Mr. Chan. Yes, I love my primary school very much because the teachers are patient and caring, and my classmates are friendly. If I have the chance to study in your secondary school, I would love to join the English Drama Club. It will help me improve my spoken English, build confidence on stage, and make new friends!",
+                        keywords: ["patient and caring", "build confidence", "spoken English", "team spirit"]
+                    },
+                    {
+                        question: "Do you think you are a good leader? Why or why not?",
+                        hint: "Mr. Chan's Tip: A good leader listens to teammates, stays fair, and sets a good example.",
+                        howToAnswer: [
+                            "Step 1 (Confident & Humble Answer): Say yes and define what makes a good leader.",
+                            "Step 2 (Real Example): Mention leading a group project or serving as a monitor/prefect.",
+                            "Step 3 (Key Qualities): Highlight listening, fairness, and teamwork."
+                        ],
+                        modelAnswer: "Good morning, Mr. Chan. Yes, I believe I can be a good leader because I am responsible and willing to listen to others. When I led my group for a General Studies project, I divided tasks fairly based on each teammate's strengths and encouraged everyone when we faced problems. I learned that a good leader leads by example and respects every member.",
+                        keywords: ["willing to listen", "divided tasks fairly", "leads by example", "respects"]
+                    },
+                    {
+                        question: "How do you choose your friends, and why are friends important to you?",
+                        hint: "Mr. Chan's Tip: Mention qualities like honesty, kindness, and mutual encouragement.",
+                        howToAnswer: [
+                            "Step 1 (Qualities of a Good Friend): Mention honesty, kindness, and positive attitude.",
+                            "Step 2 (Importance of Friendship): Explain how friends help and cheer you up.",
+                            "Step 3 (Mutual Growth): Show that you also try to be a supportive friend."
+                        ],
+                        modelAnswer: "Good morning, Mr. Chan. I choose friends who are honest, kind, and positive. Friends are very important to me because we can share our joy, study together, and support each other when we feel down. A true friend helps me become a better person, and I always try my best to be a reliable friend in return.",
+                        keywords: ["honest and kind", "support each other", "reliable friend", "mutual growth"]
+                    },
+                    {
+                        question: "How can your school promote environmental protection among students?",
+                        hint: "Mr. Chan's Tip: Suggest practical school activities like recycling competitions or green lunch days.",
+                        howToAnswer: [
+                            "Step 1 (Suggest an Activity): Propose a fun, practical school campaign.",
+                            "Step 2 (How It Works): Explain how students can participate easily.",
+                            "Step 3 (Expected Result): Show how it builds lifelong green habits."
+                        ],
+                        modelAnswer: "Good morning, Mr. Chan. Our school can organize a 'Green Lunch and Recycling Week'. Students can be rewarded with house points for bringing reusable cutlery and finishing all their food without waste. We can also set up a second-hand book exchange corner so old storybooks can be reused by younger schoolmates.",
+                        keywords: ["reusable cutlery", "without waste", "book exchange", "green habits"]
+                    }
+                ],
+                reading: [
+                    {
+                        question: "Do you read any English books? Please introduce your favourite English book and your favourite character in the book.",
+                        hint: "Mr. Chan's Tip: State the book title, briefly summarize the story, and explain why you admire that character.",
+                        howToAnswer: [
+                            "Step 1 (Book Title & Author): Clearly introduce your favourite English book.",
+                            "Step 2 (Favourite Character): Name the character and describe their personality.",
+                            "Step 3 (Moral / Lesson): Explain what you learned from the story."
+                        ],
+                        modelAnswer: "Good morning, Mr. Chan. Yes, I love reading English books, and my favourite is 'Charlie and the Chocolate Factory' by Roald Dahl. My favourite character is Charlie Bucket because he is honest, kind, and always puts his family first even though he is poor. This story teaches me that kindness and humility are much more valuable than money.",
+                        keywords: ["honest and kind", "puts family first", "humility", "valuable lesson"]
+                    },
+                    {
+                        question: "Why do you want to study in our secondary school, and how will you adapt to English as the Medium of Instruction (EMI)?",
+                        hint: "Mr. Chan's Tip: Praise the school's holistic education and share active English learning habits.",
+                        howToAnswer: [
+                            "Step 1 (Reason for Applying): Praise the school's supportive culture and balanced development.",
+                            "Step 2 (Adapting to EMI): Mention pre-lesson vocabulary preparation and reading English books.",
+                            "Step 3 (Positive Attitude): Show confidence in asking teachers questions bravely."
+                        ],
+                        modelAnswer: "Good morning, Mr. Chan. I want to study in your school because of its caring learning environment and rich extra-curricular activities. To adapt to English-medium lessons, I have started reading English newspapers and watching English educational videos at home. I will also prepare subject vocabulary before class and bravely ask teachers whenever I have questions.",
+                        keywords: ["caring environment", "prepare vocabulary", "bravely ask", "adapt smoothly"]
+                    },
+                    {
+                        question: "What film or storybook do you like best, and what lesson did you learn from it?",
+                        hint: "Mr. Chan's Tip: Choose an inspiring story and clearly state its positive message.",
+                        howToAnswer: [
+                            "Step 1 (Name the Film/Book): Introduce the title and main theme.",
+                            "Step 2 (Key Plot): Briefly explain the main challenge faced by the hero.",
+                            "Step 3 (Takeaway Message): Share how it inspires you in daily life."
+                        ],
+                        modelAnswer: "Good morning, Mr. Chan. My favourite book is 'Wonder' by R.J. Palacio. It tells the story of a boy named Auggie who has a facial difference and bravely goes to a mainstream school for the first time. The story taught me never to judge people by their appearance and to always choose kindness when treating others.",
+                        keywords: ["choose kindness", "never judge", "mainstream school", "inspiring"]
+                    },
+                    {
+                        question: "If you were appointed as a Reading Ambassador at school, how would you encourage classmates to read more?",
+                        hint: "Mr. Chan's Tip: Suggest interactive ideas like book sharing sessions or reading challenges.",
+                        howToAnswer: [
+                            "Step 1 (Express Enthusiasm): State that you would be honoured to promote reading.",
+                            "Step 2 (Two Creative Ideas): Host 1-minute book talks during assembly and create a 'Book Recommendation Wall'.",
+                            "Step 3 (Expected Impact): Make reading fun and social for everyone."
+                        ],
+                        modelAnswer: "Good morning, Mr. Chan. If I were a Reading Ambassador, I would organize 'One-Minute Book Trailers' during morning assemblies to share exciting parts of interesting books without spoiling the ending. I would also set up a 'Book Recommendation Wall' where students can post short reviews and swap favourite books with friends.",
+                        keywords: ["Book Trailers", "without spoiling", "short reviews", "swap books"]
+                    }
+                ],
+                situational: [
+                    {
+                        question: "Which is the most important to you: friendship, family, or money? Why?",
+                        hint: "Mr. Chan's Tip: Choose family or friendship and explain how love and support cannot be bought with money.",
+                        howToAnswer: [
+                            "Step 1 (Clear Choice): State your choice right away (family is usually the strongest choice).",
+                            "Step 2 (Supporting Reasons): Explain how family supports you through ups and downs.",
+                            "Step 3 (Comparison): Briefly explain why money cannot replace genuine love and care."
+                        ],
+                        modelAnswer: "Good morning, Mr. Chan. Among the three, I believe family is the most important to me. While money is useful for daily needs and friends bring us joy, our family members are always there to love, guide, and support us unconditionally, especially when we face difficulties. Money cannot buy true love and warmth from home.",
+                        keywords: ["unconditionally", "ups and downs", "true love", "warmth"]
+                    },
+                    {
+                        question: "Why do you think it is lucky to live in Hong Kong? Which country would you like to visit and why?",
+                        hint: "Mr. Chan's Tip: Highlight Hong Kong's safety, convenience, and blend of East and West.",
+                        howToAnswer: [
+                            "Step 1 (Why Hong Kong is Great): Mention safety, convenient transport, and East-meets-West culture.",
+                            "Step 2 (Country to Visit): Name one country (e.g., Japan or the UK) and what you want to learn there.",
+                            "Step 3 (Conclusion): Express pride in calling Hong Kong home."
+                        ],
+                        modelAnswer: "Good morning, Mr. Chan. I feel lucky to live in Hong Kong because it is a safe, convenient city where Eastern and Western cultures meet, and we have easy access to both modern facilities and country parks. In the future, I would love to visit the United Kingdom to experience its rich history, visit famous museums, and practise my English with local people.",
+                        keywords: ["Eastern and Western", "safe and convenient", "rich history", "practise English"]
+                    },
+                    {
+                        question: "Between a computer, a mobile phone, and a television, if you had to give up one, which would you choose and why?",
+                        hint: "Mr. Chan's Tip: Compare their usefulness for studying and communication.",
+                        howToAnswer: [
+                            "Step 1 (Clear Decision): State that you would give up the television.",
+                            "Step 2 (Compare Functions): Computers are essential for homework, and mobile phones keep us safe and connected.",
+                            "Step 3 (Extra Benefit): Giving up TV frees up more time for reading and family chats."
+                        ],
+                        modelAnswer: "Good morning, Mr. Chan. If I had to give up one, I would choose the television. A computer is essential for doing school projects and online learning, while a mobile phone helps me stay in touch with my parents for safety. Without a television, my family would also have more time to talk and read together in the evening.",
+                        keywords: ["essential", "stay in touch", "online learning", "quality time"]
+                    },
+                    {
+                        question: "What qualities do you think make an excellent secondary school student?",
+                        hint: "Mr. Chan's Tip: Mention self-discipline, politeness, curiosity, and willingness to help others.",
+                        howToAnswer: [
+                            "Step 1 (Core Qualities): List 2-3 key traits (self-discipline, respect, and curiosity).",
+                            "Step 2 (Explain Why): Show how these traits help both academic study and school harmony.",
+                            "Step 3 (Personal Goal): Express your determination to develop these qualities."
+                        ],
+                        modelAnswer: "Good morning, Mr. Chan. I believe an excellent student should have good character, self-discipline, and a curious mind. Being polite and helpful builds a harmonious school environment, while self-discipline helps us manage time well and overcome study challenges. I will strive to develop all these qualities in secondary school.",
+                        keywords: ["self-discipline", "curious mind", "harmonious", "strive to develop"]
+                    }
+                ],
+                news: [
+                    {
+                        question: "How do you protect the environment in your daily life, and how can young people stay healthy?",
+                        hint: "Mr. Chan's Tip: Give 2 practical eco-habits and 2 healthy lifestyle habits.",
+                        howToAnswer: [
+                            "Step 1 (Eco-friendly Habits): Give 2 simple actions (bringing a reusable water bottle, saving electricity).",
+                            "Step 2 (Healthy Lifestyle): Mention balanced diet, regular exercise, and enough sleep.",
+                            "Step 3 (Positive Conclusion): Summarize why small daily habits make a big difference."
+                        ],
+                        modelAnswer: "Good morning, Mr. Chan. To protect the environment, I always bring my own reusable water bottle and shopping bag, and I turn off lights when leaving a room. To stay healthy, I exercise at least three times a week, eat more vegetables, and sleep before ten o'clock. I believe small daily habits can make a big difference!",
+                        keywords: ["reusable", "balanced diet", "regular exercise", "make a big difference"]
+                    },
+                    {
+                        question: "Do you agree that Hong Kong should ban teenagers under 16 from using social media? Why or why not?",
+                        hint: "Mr. Chan's Tip: Use the 'Stance + 2 Reasons + Suggestion' structure to show balanced thinking.",
+                        howToAnswer: [
+                            "Step 1 (Clear Stance): State whether you agree or prefer time limits and education over a total ban.",
+                            "Step 2 (Two Perspectives): Mention risks like cyberbullying and lack of sleep, versus benefits like learning and communication.",
+                            "Step 3 (Practical Suggestion): Suggest setting daily time limits and teaching digital literacy at school."
+                        ],
+                        modelAnswer: "Good morning, Mr. Chan. Instead of a complete ban, I think setting daily time limits and teaching digital literacy is a better solution. While social media can distract students from studying and cause cyberbullying, it also helps us learn new knowledge and stay connected with friends. Schools and parents should guide teenagers to use social media wisely and responsibly.",
+                        keywords: ["digital literacy", "cyberbullying", "time limits", "wisely and responsibly"]
+                    },
+                    {
+                        question: "Nowadays, many young people talk to AI like a close friend. What are the pros and cons of this trend?",
+                        hint: "Mr. Chan's Tip: Discuss both convenience/emotional comfort and the danger of losing real human interaction.",
+                        howToAnswer: [
+                            "Step 1 (Acknowledge the Trend): Note that AI chatbots are always available and easy to talk to.",
+                            "Step 2 (Pros & Cons): Explain that AI gives instant advice, but relying too much on it reduces face-to-face communication skills.",
+                            "Step 3 (Balanced Advice): Conclude that AI should only be a tool, not a replacement for real family and friends."
+                        ],
+                        modelAnswer: "Good morning, Mr. Chan. Talking to AI has both pros and cons. On the positive side, AI is available twenty-four hours a day and listens patiently without judging us. However, if teenagers rely too much on AI, they may become lonely and lose real-life communication skills. I believe AI is a helpful tool, but it can never replace genuine care from family and friends.",
+                        keywords: ["pros and cons", "rely too much", "communication skills", "genuine care"]
+                    },
+                    {
+                        question: "Do you support allowing more restaurants to become 'pet-friendly'? How can we balance hygiene and pet owners' needs?",
+                        hint: "Mr. Chan's Tip: Consider different stakeholders—pet owners, restaurant staff, and diners who are allergic or afraid of dogs.",
+                        howToAnswer: [
+                            "Step 1 (Balanced Stance): Support pet-friendly dining with clear hygiene rules.",
+                            "Step 2 (Stakeholders' Needs): Respect pet owners' wishes while protecting diners who have allergies or fear animals.",
+                            "Step 3 (Win-Win Solution): Suggest separate outdoor zones and strict cleanliness rules."
+                        ],
+                        modelAnswer: "Good morning, Mr. Chan. I support having more pet-friendly restaurants as long as there are strict hygiene rules. Many families treat pets as family members, so dining out together brings them joy. At the same time, we must respect diners who are allergic to fur or afraid of dogs. Restaurants can set up separate outdoor seating areas and require pets to stay on a leash.",
+                        keywords: ["hygiene rules", "respect diners", "separate seating", "win-win solution"]
+                    },
+                    {
+                        question: "Do you think e-books will completely replace traditional printed textbooks in the future? Which do you prefer?",
+                        hint: "Mr. Chan's Tip: Compare portability and multimedia features against eye strain and note-taking.",
+                        howToAnswer: [
+                            "Step 1 (Direct Answer): State that combining both e-books and printed books is better than replacing one completely.",
+                            "Step 2 (Compare Strengths): E-books are light and interactive, while printed books protect our eyes and make note-taking easier.",
+                            "Step 3 (Personal Preference): Share how you use both for effective learning."
+                        ],
+                        modelAnswer: "Good morning, Mr. Chan. I do not think e-books will completely replace printed textbooks because both have unique advantages. E-books are lightweight and include helpful videos, which makes lessons lively. However, printed books protect our eyesight and allow us to write notes easily. Using both together is the best way for students to learn.",
+                        keywords: ["unique advantages", "lightweight", "protect our eyesight", "effective learning"]
+                    },
+                    {
+                        question: "Online shopping brings convenience but creates excessive packaging waste. Who should take the main responsibility for reducing waste?",
+                        hint: "Mr. Chan's Tip: Explain how businesses, consumers, and the government must work together.",
+                        howToAnswer: [
+                            "Step 1 (Shared Responsibility): State that businesses, shoppers, and the government all play an important role.",
+                            "Step 2 (Specific Actions): Companies should use eco-friendly boxes, shoppers should recycle cardboard, and the government should promote green habits.",
+                            "Step 3 (Personal Action): Mention what you do to reduce waste at home."
+                        ],
+                        modelAnswer: "Good morning, Mr. Chan. I believe businesses, consumers, and the government must share the responsibility for reducing packaging waste. Online shops should avoid over-packaging and use recyclable materials. Consumers should buy only what we need and recycle cardboard boxes properly. When everyone takes a small step, we can keep Hong Kong clean and green.",
+                        keywords: ["share the responsibility", "over-packaging", "recyclable materials", "clean and green"]
+                    },
+                    {
+                        question: "If a foreign friend visits Hong Kong for the first time, where would you take them besides theme parks and shopping malls?",
+                        hint: "Mr. Chan's Tip: Recommend an 'in-depth tour' spot like Tai O, Dragon's Back, or Kowloon Walled City Park to showcase local culture.",
+                        howToAnswer: [
+                            "Step 1 (Choose a Special Spot): Recommend a cultural or nature spot (such as Tai O fishing village or Dragon's Back).",
+                            "Step 2 (Explain Why): Highlight Hong Kong's unique mix of traditional culture, nature, and delicious local food.",
+                            "Step 3 (Warm Hospitality): Show pride in being a young tourism ambassador for Hong Kong."
+                        ],
+                        modelAnswer: "Good morning, Mr. Chan. I would take my friend to Tai O fishing village on Lantau Island for an in-depth cultural tour. They can see traditional stilt houses, take a boat ride to spot pink dolphins, and taste authentic local snacks like charcoal egg waffles. It shows the warm, traditional side of Hong Kong beyond tall skyscrapers.",
+                        keywords: ["in-depth tour", "stilt houses", "authentic local snacks", "traditional side"]
+                    },
+                    {
+                        question: "As Artificial Intelligence (AI) develops rapidly, what skills should students focus on learning so we will not be replaced?",
+                        hint: "Mr. Chan's Tip: Emphasize creativity, empathy, teamwork, and lifelong learning.",
+                        howToAnswer: [
+                            "Step 1 (Positive Mindset): Welcome AI as a useful tool while recognizing human strengths.",
+                            "Step 2 (Key Human Skills): Focus on creativity, problem-solving, and empathy in teamwork.",
+                            "Step 3 (Lifelong Learning): Express willingness to keep learning new things."
+                        ],
+                        modelAnswer: "Good morning, Mr. Chan. As AI develops rapidly, students should focus on developing creativity, critical thinking, and empathy. While AI can process information quickly, it cannot replace genuine human care, teamwork, and fresh ideas. If we stay curious and learn how to use AI wisely as a helper, we will be well prepared for the future.",
+                        keywords: ["creativity", "critical thinking", "empathy", "well prepared"]
+                    }
+                ]
+            }
+        };
+
+        let lastQuestionIndex = -1;
+        let currentModalFilter = 'all';
+
+        // ==========================================
+        // 2. 初始化與語音引擎設定
+        // ==========================================
+        window.onload = function () {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.getVoices();
+                window.speechSynthesis.onvoiceschanged = () => {
+                    window.speechSynthesis.getVoices();
+                };
+            }
+        };
+
+        // 切換粵語 / English
+        function setLanguage(lang) {
+            if (currentLang === lang) return;
+            stopSpeaking();
+            currentLang = lang;
+
+            const btnYue = document.getElementById('btn-lang-yue');
+            const btnEn = document.getElementById('btn-lang-en');
+
+            if (lang === 'yue') {
+                btnYue.className = "px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all bg-white text-[#075E54] shadow-sm";
+                btnEn.className = "px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all text-emerald-100 hover:text-white";
+            } else {
+                btnEn.className = "px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all bg-white text-[#075E54] shadow-sm";
+                btnYue.className = "px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all text-emerald-100 hover:text-white";
+            }
+
+            // 更新介面文字
+            const t = uiText[lang];
+            document.getElementById('status-text').innerText = t.statusOnline;
+            document.querySelector('.cat-name-self').innerText = t.catSelf;
+            document.querySelector('.cat-name-school').innerText = t.catSchool;
+            document.querySelector('.cat-name-reading').innerText = t.catReading;
+            document.querySelector('.cat-name-situational').innerText = t.catSituational;
+            document.querySelector('.cat-name-news').innerText = t.catNews;
+            document.getElementById('btn-pick-q-text').innerText = t.btnPickQ;
+            document.getElementById('btn-new-q-text').innerText = t.btnNewQ;
+            document.getElementById('welcome-banner').innerText = t.welcome;
+            document.getElementById('student-answer').placeholder = t.placeholder;
+            updateEtiquetteLabels();
+
+            // 若已完成開門禮儀，直接出新語言題目並自動朗讀
+            if (etiquetteStep >= 3) {
+                lastQuestionIndex = -1;
+                generateQuestion();
+            } else {
+                showToast(lang === 'yue' ? '已切換至粵語面試模式' : 'Switched to English Interview Mode');
+            }
+        }
+
+        // ==========================================
+        // 自選題目彈窗邏輯
+        // ==========================================
+        function openQuestionModal() {
+            const modal = document.getElementById('question-modal');
+            const t = uiText[currentLang];
+            document.getElementById('modal-title').innerText = t.modalTitle;
+            document.getElementById('mcat-all').innerText = t.modalAll;
+            document.getElementById('mcat-self').innerText = t.catSelf;
+            document.getElementById('mcat-school').innerText = t.catSchool;
+            document.getElementById('mcat-reading').innerText = t.catReading;
+            document.getElementById('mcat-situational').innerText = t.catSituational;
+            document.getElementById('mcat-news').innerText = t.catNews;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            renderModalList(currentCategory || 'all');
+        }
+
+        function closeQuestionModal() {
+            const modal = document.getElementById('question-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderModalList(filterCat) {
+            currentModalFilter = filterCat;
+            const t = uiText[currentLang];
+            const catNames = {
+                self: t.catSelf,
+                school: t.catSchool,
+                reading: t.catReading,
+                situational: t.catSituational,
+                news: t.catNews
+            };
+
+            document.querySelectorAll('.mcat-btn').forEach(btn => {
+                btn.className = "mcat-btn px-3 py-1 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 shrink-0";
+            });
+            const activeMcat = document.getElementById('mcat-' + filterCat);
+            if (activeMcat) {
+                activeMcat.className = "mcat-btn px-3 py-1 rounded-full text-xs font-bold bg-[#075E54] text-white shrink-0";
+            }
+
+            const listEl = document.getElementById('modal-question-list');
+            const catsToRender = filterCat === 'all' ? ['self', 'school', 'reading', 'situational', 'news'] : [filterCat];
+            let html = '';
+
+            catsToRender.forEach(cat => {
+                const items = questionBank[currentLang][cat] || [];
+                items.forEach((q, idx) => {
+                    html += `
+                        <button onclick="pickSpecificQuestion('${cat}', ${idx})" class="w-full text-left bg-white hover:bg-emerald-50/70 border border-slate-200 hover:border-[#075E54] rounded-2xl p-3.5 transition-all shadow-xs group">
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-[#075E54]">
+                                    ${catNames[cat]} #${idx + 1}
+                                </span>
+                                <span class="text-xs font-bold text-[#075E54] opacity-75 group-hover:opacity-100 flex items-center gap-1">
+                                    <span>${currentLang === 'yue' ? '練習此題' : 'Practice'}</span>
+                                    <i class="fas fa-chevron-right text-[10px]"></i>
+                                </span>
+                            </div>
+                            <p class="text-slate-800 text-xs sm:text-sm font-medium leading-relaxed">
+                                ${escapeHtml(q.question)}
+                            </p>
+                        </button>
+                    `;
+                });
+            });
+
+            listEl.innerHTML = html;
+        }
+
+        function pickSpecificQuestion(cat, idx) {
+            closeQuestionModal();
+
+            // 如果學生未按開門三步曲，自動幫佢完成禮儀並開始該題目，避免卡住
+            if (etiquetteStep < 3) {
+                etiquetteStep = 3;
+                [1, 2, 3].forEach(s => {
+                    const b = document.getElementById('step-btn-' + s);
+                    if (b) {
+                        b.disabled = true;
+                        b.className = "flex flex-col items-center justify-center py-3 px-2 rounded-xl border-2 border-emerald-500 bg-emerald-100/80 text-emerald-800 font-bold transition-all shadow-inner";
+                    }
+                });
+                updateEtiquetteLabels();
+            }
+
+            currentCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.className = "cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-white text-slate-600 hover:bg-slate-100 border border-slate-200";
+            });
+            const activeBtn = document.getElementById('cat-' + cat);
+            if (activeBtn) {
+                activeBtn.className = "cat-btn active shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-[#075E54] text-white shadow-sm";
+            }
+
+            stopSpeaking();
+            const pool = questionBank[currentLang][cat] || [];
+            if (pool[idx]) {
+                lastQuestionIndex = idx;
+                currentQuestionObj = pool[idx];
+                currentQuestionText = currentQuestionObj.question;
+                appendTeacherQuestionBubble(currentQuestionObj);
+            }
+        }
+
+        // 切換面試題型分類
+        function selectCategory(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.className = "cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-white text-slate-600 hover:bg-slate-100 border border-slate-200";
+            });
+            const activeBtn = document.getElementById('cat-' + cat);
+            if (activeBtn) {
+                activeBtn.className = "cat-btn active shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-[#075E54] text-white shadow-sm";
+            }
+
+            if (etiquetteStep < 3) {
+                showToast(currentLang === 'yue' ? '請先完成上方「開門三步曲」禮儀！' : 'Please complete the 3-step door etiquette above first!');
+                return;
+            }
+            lastQuestionIndex = -1;
+            generateQuestion();
+        }
+
+        // ==========================================
+        // 3. 面試禮儀：開門三步曲互動邏輯
+        // ==========================================
+        function updateEtiquetteLabels() {
+            const t = uiText[currentLang];
+            const badge = document.getElementById('etiquette-badge');
+            const desc = document.getElementById('etiquette-desc');
+            const s1 = document.getElementById('step-text-1');
+            const s2 = document.getElementById('step-text-2');
+            const s3 = document.getElementById('step-text-3');
+            if (badge) badge.innerText = t.etiquetteBadge;
+            if (desc) desc.innerText = etiquetteStep >= 3 ? t.etiquetteDone : t.etiquetteDesc;
+            if (s1) s1.innerText = t.step1;
+            if (s2) s2.innerText = t.step2;
+            if (s3) s3.innerText = t.step3;
+        }
+
+        function playKnockSound() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioCtx();
+                [0, 0.16, 0.32].forEach(delay => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(160, ctx.currentTime + delay);
+                    osc.frequency.exponentialRampToValueAtTime(55, ctx.currentTime + delay + 0.08);
+                    gain.gain.setValueAtTime(0.45, ctx.currentTime + delay);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + delay + 0.09);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime + delay);
+                    osc.stop(ctx.currentTime + delay + 0.09);
+                });
+            } catch (e) {}
+        }
+
+        function doEtiquetteStep(step) {
+            const btn1 = document.getElementById('step-btn-1');
+            const btn2 = document.getElementById('step-btn-2');
+            const btn3 = document.getElementById('step-btn-3');
+
+            if (step === 1 && etiquetteStep === 0) {
+                etiquetteStep = 1;
+                playKnockSound();
+                btn1.className = "flex flex-col items-center justify-center py-3 px-2 rounded-xl border-2 border-emerald-500 bg-emerald-100/80 text-emerald-800 font-bold transition-all shadow-inner";
+                btn1.disabled = true;
+
+                btn2.disabled = false;
+                btn2.className = "flex flex-col items-center justify-center py-3 px-2 rounded-xl border-2 border-[#075E54] bg-emerald-50/40 text-[#075E54] font-bold transition-all active:scale-95 shadow-sm cursor-pointer";
+                showToast(currentLang === 'yue' ? '叩叩叩！下一步請「點頭」示意' : 'Knock knock! Next, click "Nod"');
+            } else if (step === 2 && etiquetteStep === 1) {
+                etiquetteStep = 2;
+                btn2.className = "flex flex-col items-center justify-center py-3 px-2 rounded-xl border-2 border-emerald-500 bg-emerald-100/80 text-emerald-800 font-bold transition-all shadow-inner";
+                btn2.disabled = true;
+
+                btn3.disabled = false;
+                btn3.className = "flex flex-col items-center justify-center py-3 px-2 rounded-xl border-2 border-[#075E54] bg-emerald-50/40 text-[#075E54] font-bold transition-all active:scale-95 shadow-sm cursor-pointer";
+                showToast(currentLang === 'yue' ? '微笑點頭！最後請「講早晨」' : 'Warm nod! Finally, click "Greet"');
+            } else if (step === 3 && etiquetteStep === 2) {
+                etiquetteStep = 3;
+                btn3.className = "flex flex-col items-center justify-center py-3 px-2 rounded-xl border-2 border-emerald-500 bg-emerald-100/80 text-emerald-800 font-bold transition-all shadow-inner";
+                btn3.disabled = true;
+                updateEtiquetteLabels();
+
+                const greetMsg = currentLang === 'yue' ? '陳Sir早晨！我準備好開始面試喇！' : 'Good morning, Mr. Chan! I am ready for the interview!';
+                appendStudentBubble(greetMsg);
+                speakPlainText(greetMsg, currentLang);
+
+                setTimeout(() => {
+                    generateQuestion();
+                }, 700);
+            }
+        }
+
+        // ==========================================
+        // 4. 出題與渲染對話氣泡
+        // ==========================================
+        let currentQuestionObj = null;
+
+        function generateQuestion() {
+            if (etiquetteStep < 3) {
+                showToast(currentLang === 'yue' ? '請先完成「開門三步曲」禮儀！' : 'Please complete the 3-step door etiquette first!');
+                return;
+            }
+            if (isProcessing) return;
+
+            stopSpeaking();
+            setTypingStatus(true);
+
+            const pool = questionBank[currentLang][currentCategory] || questionBank[currentLang].self;
+            let idx = Math.floor(Math.random() * pool.length);
+            if (pool.length > 1 && idx === lastQuestionIndex) {
+                idx = (idx + 1) % pool.length;
+            }
+            lastQuestionIndex = idx;
+            currentQuestionObj = pool[idx];
+            currentQuestionText = currentQuestionObj.question;
+
+            setTimeout(() => {
+                setTypingStatus(false);
+                appendTeacherQuestionBubble(currentQuestionObj);
+            }, 350);
+        }
+
+        function appendTeacherQuestionBubble(qObj) {
+            const container = document.getElementById('chat-messages');
+            const t = uiText[currentLang];
+            const msgId = 'q-' + Date.now();
+            const btnId = 'speak-q-' + msgId;
+
+            const html = `
+                <div id="${msgId}" class="flex flex-col items-start max-w-[92%] sm:max-w-[82%] msg-animate">
+                    <div class="bg-white rounded-2xl rounded-tl-sm p-3.5 sm:p-4 shadow-sm border border-slate-200/70 w-full">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="text-xs font-bold text-[#075E54]">${t.teacherName}</span>
+                            <button id="${btnId}" onclick="toggleSpeak('${escapeJs(qObj.question)}', '${currentLang}', '${btnId}')"
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-[#075E54] border border-emerald-200 text-xs font-semibold transition-all active:scale-95">
+                                <i class="fas fa-volume-up"></i>
+                                <span class="btn-label">${t.speakQ}</span>
+                                <span class="wave-bars hidden items-end gap-0.5 h-3 ml-0.5">
+                                    <span class="wave-bar"></span>
+                                    <span class="wave-bar"></span>
+                                    <span class="wave-bar"></span>
+                                </span>
+                            </button>
+                        </div>
+
+                        <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed mb-2.5">
+                            ${escapeHtml(qObj.question)}
+                        </p>
+
+                        <div class="bg-amber-50/90 border border-amber-200/80 rounded-xl px-3 py-2 text-xs text-amber-900 flex items-start gap-1.5">
+                            <i class="fas fa-lightbulb text-amber-500 mt-0.5 shrink-0"></i>
+                            <span>${escapeHtml(qObj.hint)}</span>
+                        </div>
+
+                        <div class="mt-2 flex justify-end text-[10px] text-slate-400">
+                            <span>${getCurrentTime()}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', html);
+            scrollToBottom();
+
+            // 自動朗讀題目
+            setTimeout(() => {
+                toggleSpeak(qObj.question, currentLang, btnId);
+            }, 250);
+        }
+
+        function appendStudentBubble(text) {
+            const container = document.getElementById('chat-messages');
+            const html = `
+                <div class="flex flex-col items-end max-w-[88%] sm:max-w-[78%] ml-auto msg-animate">
+                    <div class="bg-[#d9fdd3] rounded-2xl rounded-tr-sm px-3.5 py-2.5 sm:px-4 sm:py-3 shadow-sm border border-emerald-200/80 text-slate-800">
+                        <p class="text-sm sm:text-base leading-relaxed whitespace-pre-wrap">${escapeHtml(text)}</p>
+                        <div class="mt-1 flex items-center justify-end gap-1 text-[10px] text-slate-500">
+                            <span>${getCurrentTime()}</span>
+                            <i class="fas fa-check-double text-[#53bdeb]"></i>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', html);
+            scrollToBottom();
+        }
+
+        // ==========================================
+        // 5. 提交回答並獲取陳Sir「答題教學 + 標準答案」（無評價、自動朗讀）
+        // ==========================================
+        function submitAnswer() {
+            const inputEl = document.getElementById('student-answer');
+            const answerText = inputEl.value.trim();
+
+            if (etiquetteStep < 3) {
+                showToast(currentLang === 'yue' ? '請先完成上方「開門三步曲」禮儀！' : 'Please complete the 3-step door etiquette first!');
+                return;
+            }
+            if (!answerText) {
+                showToast(currentLang === 'yue' ? '請先輸入你的回答！' : 'Please type your answer first!');
+                return;
+            }
+            if (isProcessing || !currentQuestionObj) return;
+
+            // 1. 顯示學生綠色氣泡
+            appendStudentBubble(answerText);
+            inputEl.value = '';
+            autoResizeTextarea(inputEl);
+
+            isProcessing = true;
+            setTypingStatus(true);
+
+            setTimeout(() => {
+                isProcessing = false;
+                setTypingStatus(false);
+                appendCoachingBubble(currentQuestionObj);
+            }, 450);
+        }
+
+        // 渲染陳Sir「點樣答教學 + 標準答案」氣泡（無評價，並自動朗讀標準答案）
+        function appendCoachingBubble(qObj) {
+            const container = document.getElementById('chat-messages');
+            const t = uiText[currentLang];
+            const msgId = 'fb-' + Date.now();
+            const modelBtnId = 'speak-model-' + msgId;
+
+            const stepsHtml = (qObj.howToAnswer || []).map(item => `
+                <li class="flex items-start gap-2 text-slate-700 text-xs sm:text-sm leading-relaxed">
+                    <i class="fas fa-lightbulb text-amber-500 mt-1 shrink-0"></i>
+                    <span>${escapeHtml(item)}</span>
+                </li>
+            `).join('');
+
+            const keywordsHtml = (qObj.keywords || []).map(kw => `
+                <span class="px-2.5 py-0.5 bg-emerald-100/80 text-[#075E54] rounded-full text-xs font-medium border border-emerald-200">
+                    #${escapeHtml(kw)}
+                </span>
+            `).join('');
+
+            const guideTitle = currentLang === 'yue' ? '💡 陳Sir教路：呢題應該點樣答？' : "💡 Mr. Chan's Guide: How to Answer";
+            const modelTitle = currentLang === 'yue' ? '⭐ 高分標準答案示範（自動朗讀中）' : '⭐ Model Answer (Auto-Playing)';
+
+            const html = `
+                <div id="${msgId}" class="flex flex-col items-start max-w-[94%] sm:max-w-[85%] msg-animate">
+                    <div class="bg-white rounded-2xl rounded-tl-sm shadow-sm border border-slate-200/70 overflow-hidden w-full">
+                        <!-- 頂部導師橫幅 -->
+                        <div class="bg-gradient-to-r from-[#075E54] to-[#128C7E] text-white px-4 py-2.5 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <i class="fas fa-chalkboard-teacher text-amber-300"></i>
+                                <span class="font-bold text-xs sm:text-sm">${t.teacherName}・答題指導</span>
+                            </div>
+                            <span class="text-[11px] bg-white/20 px-2 py-0.5 rounded-full">
+                                ${currentLang === 'yue' ? '結構拆解 + 示範' : 'Structure + Demo'}
+                            </span>
+                        </div>
+
+                        <div class="p-3.5 sm:p-4 space-y-3.5">
+                            <!-- 1. 教佢點答 -->
+                            <div class="bg-amber-50/70 rounded-xl p-3 border border-amber-200/60">
+                                <div class="text-xs font-bold text-amber-800 mb-2">${guideTitle}</div>
+                                <ul class="space-y-1.5">
+                                    ${stepsHtml}
+                                </ul>
+                            </div>
+
+                            <!-- 2. 標準答案與自動朗讀按鈕 -->
+                            <div class="bg-emerald-50/70 rounded-xl p-3 border border-emerald-200/80">
+                                <div class="flex items-center justify-between mb-1.5 gap-2">
+                                    <span class="text-xs font-bold text-[#075E54]">${modelTitle}</span>
+                                    <button id="${modelBtnId}" onclick="toggleSpeak('${escapeJs(qObj.modelAnswer)}', '${currentLang}', '${modelBtnId}')"
+                                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#075E54] hover:bg-[#064e46] text-white text-xs font-medium shadow-sm transition-all active:scale-95 shrink-0">
+                                        <i class="fas fa-volume-up"></i>
+                                        <span class="btn-label">${t.speakModel}</span>
+                                        <span class="wave-bars hidden items-end gap-0.5 h-3 ml-0.5">
+                                            <span class="wave-bar"></span>
+                                            <span class="wave-bar"></span>
+                                            <span class="wave-bar"></span>
+                                        </span>
+                                    </button>
+                                </div>
+                                <p class="text-slate-800 text-sm sm:text-[15px] leading-relaxed font-medium">
+                                    「${escapeHtml(qObj.modelAnswer)}」
+                                </p>
+                            </div>
+
+                            <!-- 3. 加分詞彙與下一題快捷鍵 -->
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                                <div class="flex flex-wrap gap-1.5">
+                                    ${keywordsHtml}
+                                </div>
+                                <button onclick="generateQuestion()" class="text-xs font-bold text-[#075E54] hover:underline flex items-center gap-1 ml-auto">
+                                    <span>${currentLang === 'yue' ? '練習下一題' : 'Next Question'}</span>
+                                    <i class="fas fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="px-4 pb-2 flex justify-end text-[10px] text-slate-400">
+                            <span>${getCurrentTime()}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', html);
+            scrollToBottom();
+
+            // 自動朗讀標準答案
+            setTimeout(() => {
+                toggleSpeak(qObj.modelAnswer, currentLang, modelBtnId);
+            }, 300);
+        }
+
+        // ==========================================
+        // 6. 粵語 / 英語自動與手動語音朗讀引擎
+        // ==========================================
+        function getBestVoice(lang) {
+            if (!('speechSynthesis' in window)) return null;
+            const voices = window.speechSynthesis.getVoices();
+            if (!voices || voices.length === 0) return null;
+
+            if (lang === 'yue') {
+                return voices.find(v => v.lang.toLowerCase() === 'zh-hk') ||
+                       voices.find(v => v.lang.toLowerCase().includes('hk')) ||
+                       voices.find(v => v.name.toLowerCase().includes('cantonese') || v.name.includes('粵語')) ||
+                       voices.find(v => v.lang.toLowerCase().startsWith('zh'));
+            } else {
+                return voices.find(v => v.lang.toLowerCase() === 'en-gb') ||
+                       voices.find(v => v.lang.toLowerCase() === 'en-us') ||
+                       voices.find(v => v.lang.toLowerCase().startsWith('en'));
+            }
+        }
+
+        function setWaveState(btnId, isPlaying) {
+            if (!btnId) return;
+            const btn = document.getElementById(btnId);
+            if (!btn) return;
+            const wave = btn.querySelector('.wave-bars');
+            const label = btn.querySelector('.btn-label');
+            if (wave) {
+                if (isPlaying) {
+                    wave.classList.remove('hidden');
+                    wave.classList.add('inline-flex');
+                } else {
+                    wave.classList.add('hidden');
+                    wave.classList.remove('inline-flex');
+                }
+            }
+            if (label && !isPlaying) {
+                const t = uiText[currentLang];
+                label.innerText = btnId.startsWith('speak-model-') ? t.speakModel : t.speakQ;
+            } else if (label && isPlaying) {
+                label.innerText = uiText[currentLang].stopSpeak;
+            }
+        }
+
+        function stopSpeaking() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            if (currentSpeakingBtnId) {
+                setWaveState(currentSpeakingBtnId, false);
+                currentSpeakingBtnId = null;
+            }
+        }
+
+        function speakPlainText(text, lang) {
+            if (!('speechSynthesis' in window)) return;
+            try {
+                window.speechSynthesis.cancel();
+                const cleanText = text.replace(/【.*?】/g, '').trim();
+                const utterance = new SpeechSynthesisUtterance(cleanText);
+                utterance.lang = lang === 'yue' ? 'zh-HK' : 'en-GB';
+                const voice = getBestVoice(lang);
+                if (voice) utterance.voice = voice;
+                utterance.rate = lang === 'yue' ? 0.96 : 0.92;
+                window.speechSynthesis.speak(utterance);
+            } catch (e) {}
+        }
+
+        function toggleSpeak(text, lang, btnId) {
+            if (!('speechSynthesis' in window)) {
+                showToast('你的瀏覽器暫不支援語音朗讀功能');
+                return;
+            }
+
+            // 如果正在播放同一顆按鈕，點擊即停止
+            if (currentSpeakingBtnId === btnId && window.speechSynthesis.speaking) {
+                stopSpeaking();
+                return;
+            }
+
+            stopSpeaking();
+
+            try {
+                const cleanText = text.replace(/【.*?】/g, '').trim();
+                const utterance = new SpeechSynthesisUtterance(cleanText);
+                utterance.lang = lang === 'yue' ? 'zh-HK' : 'en-GB';
+                const voice = getBestVoice(lang);
+                if (voice) utterance.voice = voice;
+                utterance.rate = lang === 'yue' ? 0.96 : 0.92;
+
+                currentSpeakingBtnId = btnId;
+                setWaveState(btnId, true);
+
+                utterance.onend = () => {
+                    setWaveState(btnId, false);
+                    if (currentSpeakingBtnId === btnId) currentSpeakingBtnId = null;
+                };
+                utterance.onerror = () => {
+                    setWaveState(btnId, false);
+                    if (currentSpeakingBtnId === btnId) currentSpeakingBtnId = null;
+                };
+
+                window.speechSynthesis.speak(utterance);
+            } catch (e) {
+                setWaveState(btnId, false);
+            }
+        }
+
+        // ==========================================
+        // 7. 介面輔助工具函式
+        // ==========================================
+        function setTypingStatus(isTyping) {
+            const statusEl = document.getElementById('status-text');
+            const t = uiText[currentLang];
+            if (statusEl) {
+                statusEl.innerText = isTyping ? t.statusTyping : t.statusOnline;
+            }
+        }
+
+        function autoResizeTextarea(el) {
+            el.style.height = 'auto';
+            el.style.height = Math.min(el.scrollHeight, 112) + 'px';
+        }
+
+        function handleEnterSubmit(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                submitAnswer();
+            }
+        }
+
+        function scrollToBottom() {
+            const container = document.getElementById('chat-messages');
+            if (container) {
+                container.scrollTop = container.scrollHeight;
+            }
+        }
+
+        function getCurrentTime() {
+            const now = new Date();
+            return now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/&/g, "&amp;")
+                      .replace(/</g, "&lt;")
+                      .replace(/>/g, "&gt;")
+                      .replace(/"/g, "&quot;")
+                      .replace(/'/g, "&#039;");
+        }
+
+        function escapeJs(str) {
+            if (!str) return '';
+            return str.replace(/\\/g, "\\\\")
+                      .replace(/'/g, "\\'")
+                      .replace(/"/g, '\\"')
+                      .replace(/\n/g, " ");
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            const msgEl = document.getElementById('toast-msg');
+            if (!box || !msgEl) return;
+            msgEl.innerText = msg;
+            box.classList.remove('opacity-0');
+            box.classList.add('opacity-100');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.remove('opacity-100');
+                box.classList.add('opacity-0');
+            }, 2600);
+        }
+    </script>
+</body>
+</html>
